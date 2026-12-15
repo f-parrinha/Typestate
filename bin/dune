@@ -1,0 +1,4 @@
+(executable
+ (public_name Typestate)
+ (name main)
+ (libraries Typestate))
