@@ -24,3 +24,6 @@ Contains the many definitions presented in the thesis.
 
 ### wellformedness.ml
 Contains well-formedness rules. Ensuring they are properly translated is future work. 
+
+
+## Tests

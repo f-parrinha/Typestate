@@ -1,3 +1,4 @@
-(test
- (name test_reach_prod)
+(library
+ (name tests)
+ (modules test_utils test_examples)
  (libraries Typestate))

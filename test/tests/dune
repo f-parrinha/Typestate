@@ -1,0 +1,4 @@
+(tests
+ (names test_isReach test_isProd test_def test_actions test_ratios test_attrs test_decisions test_free test_trs)
+ (modules test_isReach test_isProd test_def test_actions test_ratios test_attrs test_decisions test_free test_trs)
+ (libraries Typestate tests))
