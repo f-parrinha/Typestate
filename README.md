@@ -7,8 +7,7 @@ Using the OCaml compiler helps surface type or logic errors in the translated de
 As future work, I plan to use [Cameleer](https://mariojppereira.github.io/cameleer.html) to formally prove the correctness of these definitions.
 
 ## Building and Running Tests
-
-To build the project and run the test suite, execute:
+The project was created with `dune`. To build the project and run the test suite, execute:
 
 ```bash
 dune build
