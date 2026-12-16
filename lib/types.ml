@@ -24,16 +24,18 @@ let ratio x =
   else invalid_arg "Ratios must be in [0;1]" 
 
 
-type action = { 
-  name: action_name; 
-  return: typ; 
+(* 
+t -> return type
+name -> a
+params -> (t1, t2, t3) args 
+*)
+type action = {  
+  t: typ; 
+  name: action_name;
   params: typ list 
 } 
 
-(* 
- * TODO: We use a lot of "end" in the thesis. It would be interesting to state that end is a name 
- *  for a terminal state, represented as a state with no outgoing transitions.
- *)
+(* Terminal states are empty states marked by the user, aliased with "end"*)
 type dest = End | S of state_name
 
 (* Operators *)
@@ -42,7 +44,7 @@ type rel_op = Lt | Le | Eq | Ne | Ge | Gt
 type log_op = And | Or
 
 (* Expressions *)
-(* TODO: Define diff kinds of expressions for arithmetic and predicates *)
+(* Arithmetic expressions belong to ArithExpr, predicates to PredExpr *)
 type expr =
   | Int   of int
   | Var   of var_name

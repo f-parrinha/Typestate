@@ -18,23 +18,22 @@ let start = function
 
 
 (* Definition 4.1.1 *)
-(* TODO: I think I need to fix the definition in the thesis. It returns two different types: state name and state body (produce by prod. rule 'u')*)
 let rec def_t t s = match t with
   | Def (s', u) -> if s' = s then Some u else None 
   | Defs (s', u, rest) -> if s' = s then Some u else def_t rest s
 
 
 (* Definition 4.1.2 *)
-let rec bodyActions_t u = 
+let rec bActions_t u = 
   match u with  
   | Some (U_in (In body)) 
   | Some (U_out (Out body)) -> List.fold_left (fun acc b -> ActionSet.add b.a acc) ActionSet.empty body
   | Some (U_mixed (InOut (sin, sout))) 
-  | Some (U_mixed (OutIn (sout, sin))) -> ActionSet.union (bodyActions_t (Some (U_in sin))) (bodyActions_t (Some (U_out sout)))
+  | Some (U_mixed (OutIn (sout, sin))) -> ActionSet.union (bActions_t (Some (U_in sin))) (bActions_t (Some (U_out sout)))
   | None -> ActionSet.empty
 
 (* Definition 4.1.3 *)
-let actions_t t s = bodyActions_t (def_t t s)
+let actions_t t s = bActions_t (def_t t s)
 
 
 (* Definition 4.1.5 *)
@@ -46,13 +45,14 @@ let attrs_t t a s =
     | None -> []
   in
   List.find_opt (fun b -> b.a = a) body
-  |> Option.map (fun b -> (b.l.r, b.l.preAssign, b.l.preds,  b.w, b.postAssign))
+  |> Option.map (fun b -> (b.a.t, b.l.r, b.l.preAssign, b.l.preds,  b.w, b.postAssign))
 
-let ratio_t t a s = Option.map (fun (r,_,_,_,_) -> r) (attrs_t t a s)
-let preAssign_t t a s = Option.map (fun (_,preAssign,_,_,_) -> preAssign) (attrs_t t a s)
-let preds_t t a s = Option.map (fun (_,_,preds,_,_) -> preds) (attrs_t t a s)
-let dest_t t a s = Option.map (fun (_,_,_,w,_) -> w) (attrs_t t a s)
-let postAssign_t t a s = Option.map (fun (_,_,_,_,postAssign) -> postAssign) (attrs_t t a s)
+let returnType_t t a s = Option.map(fun (t,_,_,_,_,_) -> t)(attrs_t t a s)
+let ratio_t t a s = Option.map (fun (_,r,_,_,_,_) -> r) (attrs_t t a s)
+let preAssign_t t a s = Option.map (fun (_, _,preAssign,_,_,_) -> preAssign) (attrs_t t a s)
+let preds_t t a s = Option.map (fun (_,_,_,preds,_,_) -> preds) (attrs_t t a s)
+let dest_t t a s = Option.map (fun (_,_,_,_,w,_) -> w) (attrs_t t a s)
+let postAssign_t t a s = Option.map (fun (_,_,_,_,_,postAssign) -> postAssign) (attrs_t t a s)
     
 
 (* Definition 4.1.6 *)
@@ -63,15 +63,7 @@ let ratios_t t s = ActionSet.elements (actions_t t s)
   | _ -> None)
 
 
-(* Definition 4.1.7 *
- * 
- * There is definitely some wizardry stuff happening here...
- *
- * Decisions are lists of (outcome, dest), emulating <o1:s1, o2:s2, etc...>
- * So we give a name (i.e., "decisions") to the first non-empty list (e.g., with _ :: _ ) that is found (i.e., the decision state is not empty)
- * But we want a set of unique outcomes, so we use map to collect the 'o's in the list of decisions, and then we create a set from that list,
- *  returned by the mapping function, which contains the unique values.
- *)
+(* Definition 4.1.7 *)
 let decisions_t t a s = 
   match dest_t t a s with
   | Some(Decision (_ :: _ as decisions)) -> LabelsSet.of_list (List.map (fun (o, _) -> Some o) decisions)
@@ -86,7 +78,6 @@ let enumLabels_t  = function
 
 
 (* Definition 4.1.9 *)
-(* TODO: In the thesis we separate a term into Expr and Pred. Idk why I did it like that though *)
 let rec free = function
   | E (Int _) | P (Bool _) -> SSet.empty
   | E (Var (VarName v))  -> SSet.singleton v
@@ -96,7 +87,7 @@ let rec free = function
   | P(Log (e1, _, e2)) -> SSet.union (free (P e1)) (free (P e2))
 
 
-(* Definition 4.1.10 *)
+(* Definition 4.1.11 *)
 let trs t =
   let rec states_t = function
     | Def (s, _) -> [ s ]
@@ -112,7 +103,7 @@ let trs t =
             | None -> []))
 
 
-(* Definition 4.1.11 *)
+(* Definition 4.1.12 *)
 let rec isReach t (s : dest) (v : DecisionSet.t) : bool =
   if s = S (start t) then true
   else if DecisionSet.mem s v then false
@@ -124,11 +115,7 @@ let rec isReach t (s : dest) (v : DecisionSet.t) : bool =
          && isReach t (S s') (DecisionSet.add s v))
 
 
-(* Definition 4.1.12 *)
-(* A terminal state: defined, with an empty body. [End] is its alias. *)
-
-
-(* Definition 4.1.12 *)
+(* Definition 4.1.13 *)
 let rec isProd t (s : dest) (v : DecisionSet.t) : bool =
   if s = End then true
   else if DecisionSet.mem s v then false

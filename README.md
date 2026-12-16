@@ -12,3 +12,15 @@ To verify that these definitions are correct, execute:
 - dune test
 
 The tests should yield OK in every case.
+
+## Files
+### types.ml
+
+Contains the types expressed in the thesis, including production rules
+
+### definitions.ml
+
+Contains the many definitions presented in the thesis.
+
+### wellformedness.ml
+Contains well-formedness rules. Ensuring they are properly translated is future work. 

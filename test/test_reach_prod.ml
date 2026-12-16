@@ -2,18 +2,18 @@ open Typestate.Types
 open Typestate.Definitions
 
 
-(* ===================  Typestate =================== *)
+(* ===================  Typestate Setup =================== *)
 
 
 let st n = StateName n
-let act n = { name = ActionName n; return = Other "void"; params = [] }
+let act n = { t = Other "void"; name = ActionName n;  params = [] }
 let br n d =
   { a = act n; l = { r = Eps; preAssign = []; preds = [] };
     w = Dest d; postAssign = [] }
 
 
 
-(* ===================  TEST =================== *)
+(* ===================  Transitions Setup =================== *)
 
 let fig43 =
   Defs (st "S0", U_in (In [ br "a0" (S (st "S1")) ]),
@@ -27,7 +27,7 @@ let fig43 =
 
 
 
-(* ===================  TEST =================== *)
+(* ===================  Test =================== *)
 
 
 (* Failure verification *)
