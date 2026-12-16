@@ -12,7 +12,7 @@ To build the project and run the test suite, execute:
 
 ```bash
 dune build
-dune test
+dune test --force
 ```
 
 The tests should yield OK in every case.
