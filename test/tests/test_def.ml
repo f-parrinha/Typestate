@@ -23,6 +23,6 @@ let () =
 
   let expected_first = Some (U_in (In [ dest_br "first_act" End ])) in
   check_bool "def_t returns first matching state when duplicated"
-    (def_t dup_states (st "S0") = expected_first) true;
+    (def_t duplicated_states (st "S0") = expected_first) true;
 
   finish ()

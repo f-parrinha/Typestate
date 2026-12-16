@@ -18,6 +18,14 @@ let abp_sender =
     Out [ dest_br ~r:(ratio 1.0) "msg" (S (st "S1")) ]
   ))))
 
+(* Alternating Bit Protocol - Receiver (Section 3.1, Fig 3.3) *)
+let abp_receiver =
+  Defs (st "R0", U_in (In [ dest_br "msg" (S (st "R1")) ]),
+  Def  (st "R1", U_mixed (OutIn (
+    Out [ dest_br ~r:(ratio 0.5) "ack" (S (st "R1")) ],
+    In  [ dest_br ~r:(ratio 0.5) "msg" (S (st "R1")) ]
+  ))))
+
 (* Bit Vote Protocol - Leader (Section 3.2, Fig 3.7) *)
 let bitvote_leader =
   Defs (st "L0", U_out (Out [
